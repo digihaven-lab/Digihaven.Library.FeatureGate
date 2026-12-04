@@ -1,0 +1,47 @@
+name: Build and test
+description: >
+  The basics shared by every pipeline: restore, Release build (warnings as errors) for net9.0 and net10.0,
+  then unit (with the 90% line and branch coverage gate), architecture and integration tests.
+
+inputs:
+  version:
+    description: Package/assembly version (e.g. 1.2.3). Empty keeps the project default.
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v6
+      with:
+        dotnet-version: |
+          9.0.x
+          10.0.x
+
+    - name: Cache NuGet packages
+      uses: actions/cache@v6
+      with:
+        path: ~/.nuget/packages
+        key: nuget-${{ runner.os }}-${{ hashFiles('Directory.Packages.props', '**/*.csproj', 'Directory.Build.props') }}
+        restore-keys: nuget-${{ runner.os }}-
+
+    - name: Restore
+      shell: bash
+      run: dotnet restore Digihaven.Library.FeatureGate.slnx
+
+    - name: Build
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+      run: |
+        args=()
+        if [ -n "$VERSION" ]; then args+=("-p:Version=$VERSION"); fi
+        dotnet build Digihaven.Library.FeatureGate.slnx -c Release --no-restore "${args[@]}"
+
+    - name: Test (unit + coverage gate, architecture, integration)
+      shell: bash
+      run: >
+        dotnet test Digihaven.Library.FeatureGate.slnx -c Release --no-build
+        --logger "trx;LogFilePrefix=results"
+        --logger "console;verbosity=normal"

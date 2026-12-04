@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Benchmarks of the read path, through the public API only. Built by CI, never run there (results depend on the
+    machine): run them locally, see docs/development.md.
+    Same target frameworks as the library (Directory.Build.props): BenchmarkDotNet generates a project under bin/ that
+    inherits them, so it must be able to reference this one for both. Compare runtimes with "runtimes net9.0 net10.0".
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>Digihaven.Library.FeatureGate.Benchmarks</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BenchmarkDotNet"/>
+    <PackageReference Include="Microsoft.Extensions.Configuration"/>
+  </ItemGroup>
+
+  <!-- Like the sample: the main project hides its bundled projects (PrivateAssets="all"), so reference them all. -->
+  <ItemGroup>
+    <ProjectReference Include="../../src/**/*.csproj" Exclude="../../src/Extensions/**"/>
+  </ItemGroup>
+
+</Project>

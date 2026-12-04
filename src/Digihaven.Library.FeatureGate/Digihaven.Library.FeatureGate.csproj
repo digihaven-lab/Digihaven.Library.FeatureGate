@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Composition root and the ONLY packable project. The package bundles the assemblies of every other library project
+    (lib/<tfm>/*.dll and their XML docs), so consumers install a single package.
+  -->
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <PackageId>Digihaven.Library.FeatureGate</PackageId>
+    <PackageTags>feature-flags;feature-gate;feature-toggle;configuration;appsettings</PackageTags>
+    <Description>Feature gates declared in appsettings: booleans, random percentages, weighted ranges, selectors and UTC schedules, with optional remote overrides (HTTP, database or custom) that fall back to appsettings.</Description>
+    <TargetsForTfmSpecificBuildOutput>$(TargetsForTfmSpecificBuildOutput);IncludeInternalAssembliesInPackage</TargetsForTfmSpecificBuildOutput>
+    <!-- A pack without build (CI uses no-build) must only resolve the referenced projects' outputs, not build them again. -->
+    <BuildProjectReferences Condition="'$(NoBuild)' == 'true'">false</BuildProjectReferences>
+  </PropertyGroup>
+
+  <!-- PrivateAssets="all": the inner projects are bundled in this package, never published as package dependencies. -->
+  <ItemGroup>
+    <ProjectReference Include="../Digihaven.Library.FeatureGate.Domain/Digihaven.Library.FeatureGate.Domain.csproj" PrivateAssets="all"/>
+    <ProjectReference Include="../Digihaven.Library.FeatureGate.Application/Digihaven.Library.FeatureGate.Application.csproj" PrivateAssets="all"/>
+    <ProjectReference Include="../Adapters/Driving/Digihaven.Library.FeatureGate.Adapters.Driving.Hosting/Digihaven.Library.FeatureGate.Adapters.Driving.Hosting.csproj" PrivateAssets="all"/>
+    <ProjectReference Include="../Adapters/Driving/Digihaven.Library.FeatureGate.Adapters.Driving.HealthChecks/Digihaven.Library.FeatureGate.Adapters.Driving.HealthChecks.csproj" PrivateAssets="all"/>
+    <ProjectReference Include="../Adapters/Driven/Digihaven.Library.FeatureGate.Adapters.Driven.Configuration/Digihaven.Library.FeatureGate.Adapters.Driven.Configuration.csproj" PrivateAssets="all"/>
+    <ProjectReference Include="../Adapters/Driven/Digihaven.Library.FeatureGate.Adapters.Driven.Http/Digihaven.Library.FeatureGate.Adapters.Driven.Http.csproj" PrivateAssets="all"/>
+    <ProjectReference Include="../Adapters/Driven/Digihaven.Library.FeatureGate.Adapters.Driven.Database/Digihaven.Library.FeatureGate.Adapters.Driven.Database.csproj" PrivateAssets="all"/>
+    <ProjectReference Include="../Adapters/Driven/Digihaven.Library.FeatureGate.Adapters.Driven.Serialization/Digihaven.Library.FeatureGate.Adapters.Driven.Serialization.csproj" PrivateAssets="all"/>
+    <ProjectReference Include="../Adapters/Driven/Digihaven.Library.FeatureGate.Adapters.Driven.Randomness/Digihaven.Library.FeatureGate.Adapters.Driven.Randomness.csproj" PrivateAssets="all"/>
+    <ProjectReference Include="../Adapters/Driven/Digihaven.Library.FeatureGate.Adapters.Driven.Diagnostics/Digihaven.Library.FeatureGate.Adapters.Driven.Diagnostics.csproj" PrivateAssets="all"/>
+  </ItemGroup>
+
+  <!-- Every package used by any bundled assembly: they become the dependencies of the published package. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions"/>
+    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions"/>
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions"/>
+    <PackageReference Include="Microsoft.Extensions.Http"/>
+    <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks"/>
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions"/>
+  </ItemGroup>
+
+  <!-- Adds the referenced library projects' assemblies and XML docs to lib/<tfm>/ of this package. -->
+  <Target Name="IncludeInternalAssembliesInPackage" DependsOnTargets="ResolveReferences">
+    <ItemGroup>
+      <_InternalAssembly Include="@(ReferenceCopyLocalPaths)"
+                         Condition="'%(ReferenceCopyLocalPaths.ReferenceSourceTarget)' == 'ProjectReference' AND '%(ReferenceCopyLocalPaths.Extension)' == '.dll'"/>
+      <_InternalDocumentation Include="@(_InternalAssembly->'%(RootDir)%(Directory)%(Filename).xml')"/>
+      <BuildOutputInPackage Include="@(_InternalAssembly)"/>
+      <BuildOutputInPackage Include="@(_InternalDocumentation)" Condition="Exists('%(FullPath)')"/>
+    </ItemGroup>
+  </Target>
+
+</Project>

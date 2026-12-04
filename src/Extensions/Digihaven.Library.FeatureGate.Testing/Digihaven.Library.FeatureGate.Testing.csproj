@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Companion package for the tests of applications that use the feature gate. It depends on the main package (normal
+    project reference -> package dependency at the same version) and uses only its public API.
+  -->
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <PackageId>Digihaven.Library.FeatureGate.Testing</PackageId>
+    <PackageTags>feature-flags;feature-gate;testing;fake</PackageTags>
+    <Description>Test double for Digihaven.Library.FeatureGate: an in-memory IFeatureGate set up in code, with the same errors as the real gate and a Changed event.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../Digihaven.Library.FeatureGate/Digihaven.Library.FeatureGate.csproj"/>
+    <!--
+      The main project bundles these assemblies in its package and doesn't expose them to project references
+      (PrivateAssets="all"): reference them for compilation only. They are neither bundled here nor package dependencies.
+    -->
+    <ProjectReference Include="../../Digihaven.Library.FeatureGate.Application/Digihaven.Library.FeatureGate.Application.csproj" PrivateAssets="all"/>
+    <ProjectReference Include="../../Digihaven.Library.FeatureGate.Domain/Digihaven.Library.FeatureGate.Domain.csproj" PrivateAssets="all"/>
+  </ItemGroup>
+
+</Project>

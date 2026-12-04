@@ -1,0 +1,45 @@
+<Project>
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))"/>
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <!--
+      xUnit v3 test projects are executables. The mtp-off package keeps 'dotnet test' on VSTest (xunit.runner.visualstudio),
+      which the coverlet.msbuild coverage gate and the CI trx logger rely on.
+    -->
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk"/>
+    <PackageReference Include="xunit.runner.visualstudio"/>
+    <PackageReference Include="Shouldly"/>
+  </ItemGroup>
+
+  <!--
+    Mutation testing (Stryker.NET, see docs/development.md) needs the Microsoft Testing Platform flavour of xUnit v3: with
+    it, the test executable hosts the tests and Stryker can switch mutants in it. Everything else (dotnet test, the
+    coverlet gate, the IDE) uses the VSTest flavour. The mutation script sets MutationTesting=true in the environment,
+    which MSBuild reads as a property.
+  -->
+  <ItemGroup Condition="'$(MutationTesting)' != 'true'">
+    <PackageReference Include="xunit.v3.mtp-off"/>
+  </ItemGroup>
+  <ItemGroup Condition="'$(MutationTesting)' == 'true'">
+    <PackageReference Include="xunit.v3"/>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit"/>
+    <Using Include="Shouldly"/>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
+      Every library project: the main project references the others with PrivateAssets="all" (they are bundled in its
+      package), so they don't flow transitively and the tests reference them explicitly.
+    -->
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../src/**/*.csproj"/>
+  </ItemGroup>
+</Project>

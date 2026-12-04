@@ -1,0 +1,129 @@
+@host = http://localhost:5080
+
+# Remote values are polled every 5 seconds ("Search": every 2 seconds): wait a few seconds after a change,
+# then call GET /features again.
+
+### Every feature with its current value
+GET {{host}}/features
+
+### Before/after switch
+GET {{host}}/checkout
+
+### Description of a feature
+GET {{host}}/features/Delivery/description
+
+### Health check (Degraded when a remote source keeps failing for more than MaxStaleness)
+GET {{host}}/health
+
+
+############################ Database source ############################
+
+### "Search": global connection, default query (table FeatureGateValues)
+PUT {{host}}/db/main/search-version
+Content-Type: text/plain
+
+3
+
+### "Search": delete the row, so the appsettings value (1) applies again
+DELETE {{host}}/db/main/search-version
+
+### "Shipping": its own Database:Query (table ShippingFlags), Ranged weights as JSON
+PUT {{host}}/db/shipping/shipping
+Content-Type: text/plain
+
+[0, 100]
+
+### "Warehouse": its own inline Database:ConnectionString (warehouse.db)
+PUT {{host}}/db/warehouse/warehouse
+Content-Type: text/plain
+
+"marseille"
+
+
+############################ Http source: default client ############################
+
+### "Layout": change the value served by the default flag server
+PUT {{host}}/servers/remote/flags/layout
+Content-Type: text/plain
+
+"wide"
+
+### What the default client sent: X-Api-Key, X-Pipeline = api-key
+GET {{host}}/servers/remote/last-request
+
+### Without the API key, 401: what the feature gate would get without ApiKeyHandler
+GET {{host}}/remote/layout
+
+### "Layout": an invalid value for a StringSelector, so the appsettings value ("classic") applies
+PUT {{host}}/servers/remote/flags/layout
+Content-Type: text/plain
+
+{ "not": "a string" }
+
+
+############################ Http source: named client "Partner" ############################
+
+### "Delivery": change the value served by the partner server
+PUT {{host}}/servers/partner/flags/delivery
+Content-Type: text/plain
+
+"pickup"
+
+### What the Partner client sent: X-Pipeline = partner-auth, tracing, configure (the order of the pipeline),
+### the bearer token of PartnerAuthHandler and the User-Agent set in the configure callback
+GET {{host}}/servers/partner/last-request
+
+### "Delivery": 404, so the appsettings value ("standard") applies
+DELETE {{host}}/servers/partner/flags/delivery
+
+
+############################ Http source: the application's "Payments" client ############################
+
+### "PaymentMode": change the value served by the payments server
+PUT {{host}}/servers/payments/flags/payment-mode
+Content-Type: text/plain
+
+"card"
+
+### What the Payments client sent: only the application's handler (X-Pipeline = payments-key), nothing from the feature gate
+GET {{host}}/servers/payments/last-request
+
+
+############################ Custom source: PartnerApiProvider ############################
+
+### "Recommendations": the partner API returns an envelope that the custom provider unwraps
+GET {{host}}/partner-api/v2/flags?name=recommendations
+Authorization: Bearer sample-partner-token
+
+### "Recommendations": change the value
+PUT {{host}}/servers/partner-api/flags/recommendations
+Content-Type: text/plain
+
+"ml-v3"
+
+### "Recommendations": 404, so the appsettings value ("classic") applies
+DELETE {{host}}/servers/partner-api/flags/recommendations
+
+
+############################ Sticky rollouts, details, gated endpoints ############################
+
+### "NewSearch" (StickyPercentage 20%): the same user always gets the same answer
+GET {{host}}/search/engine
+X-User: alice
+
+### Another user
+GET {{host}}/search/engine
+X-User: bob
+
+### Why "Layout" returns what it returns (value source, last refresh, last error...)
+GET {{host}}/features/Layout/details
+
+### An expired flag: ValueSource = Expired, Owner = team-checkout
+GET {{host}}/features/OldCheckout/details
+
+### Gated minimal API endpoint: 200 while "NewCheckout" is true, 404 otherwise
+GET {{host}}/beta/checkout
+
+### Gated by a sticky feature: 200 for the users in the 20%, 404 for the others (and without X-User)
+GET {{host}}/beta/search
+X-User: alice

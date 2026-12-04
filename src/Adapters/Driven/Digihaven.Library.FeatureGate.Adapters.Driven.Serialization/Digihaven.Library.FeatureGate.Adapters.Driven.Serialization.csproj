@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="../../../Digihaven.Library.FeatureGate.Application/Digihaven.Library.FeatureGate.Application.csproj"/>
+  </ItemGroup>
+
+</Project>

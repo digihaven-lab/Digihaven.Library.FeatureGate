@@ -1,0 +1,199 @@
+# Pull request pipeline: the basics, plus reports published in the pull request:
+#   - test report (every test project, both target frameworks)
+#   - coverage report
+#   - dependency report (architecture tests + vulnerable / deprecated / outdated packages)
+#   - Conventional Commits check and changelog preview (the changelog is generated from commit messages)
+#   - mutation testing report (Stryker.NET on the unit tests; informative, it never fails the pull request)
+#
+# Mutually exclusive with the branch pipeline (which skips branches with an open pull request)
+# and with the tag pipeline (pull requests never run on tags).
+name: Pull request
+
+on:
+  pull_request:
+    types: [ opened, synchronize, reopened, ready_for_review ]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  # Comments need a write token, which pull requests from forks do not get.
+  CAN_COMMENT: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+
+jobs:
+  build-test:
+    name: Build, test and report
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - id: build-test
+        uses: ./.github/actions/build-test
+
+      - name: Publish test report
+        if: always()
+        uses: EnricoMi/publish-unit-test-result-action@v2
+        with:
+          files: tests/**/TestResults/*.trx
+          check_name: Test report
+          comment_title: 🧪 Test report
+          comment_mode: ${{ env.CAN_COMMENT == 'true' && 'always' || 'off' }}
+
+      - name: Build coverage report
+        if: always() && hashFiles('tests/Digihaven.Library.FeatureGate.UnitTests/TestResults/coverage/*.cobertura.xml') != ''
+        uses: irongut/CodeCoverageSummary@v1.3.0
+        with:
+          filename: tests/Digihaven.Library.FeatureGate.UnitTests/TestResults/coverage/*.cobertura.xml
+          badge: true
+          format: markdown
+          output: both
+          hide_complexity: true
+          indicators: true
+          thresholds: "90 95"
+
+      - name: Publish coverage report
+        if: always() && hashFiles('code-coverage-results.md') != ''
+        run: |
+          {
+            echo "## 📊 Coverage report (unit tests, gate: line and branch > 90%)"
+            echo
+            cat code-coverage-results.md
+          } > coverage-comment.md
+          cat coverage-comment.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Comment coverage report
+        if: always() && env.CAN_COMMENT == 'true' && hashFiles('coverage-comment.md') != ''
+        uses: marocchino/sticky-pull-request-comment@v3
+        with:
+          header: coverage
+          path: coverage-comment.md
+
+      - name: Build dependency report
+        id: dependencies
+        if: always() && steps.build-test.outcome != 'skipped'
+        run: |
+          bash .github/scripts/dependency-report.sh dependency-report.md
+          cat dependency-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Comment dependency report
+        if: always() && env.CAN_COMMENT == 'true' && hashFiles('dependency-report.md') != ''
+        uses: marocchino/sticky-pull-request-comment@v3
+        with:
+          header: dependencies
+          path: dependency-report.md
+
+      - name: Fail on vulnerable packages
+        if: always() && steps.dependencies.outputs.vulnerable != '' && steps.dependencies.outputs.vulnerable != '0'
+        run: |
+          echo "::error::${{ steps.dependencies.outputs.vulnerable }} vulnerable package(s) found, see the dependency report."
+          exit 1
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: |
+            tests/**/TestResults/
+            *.md
+          if-no-files-found: ignore
+
+  mutation:
+    name: Mutation testing (report only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    # Informative: surviving mutants point at weak tests, but never block a pull request.
+    continue-on-error: true
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            9.0.x
+            10.0.x
+
+      - name: Run Stryker.NET on every library project
+        run: bash .github/scripts/mutation-testing.sh StrykerOutput
+
+      - name: Publish mutation report
+        if: always() && hashFiles('StrykerOutput/summary.md') != ''
+        run: |
+          {
+            echo "## 🧬 Mutation testing (Stryker.NET)"
+            echo
+            cat StrykerOutput/summary.md
+            echo
+            echo "Per-project HTML reports are in the \`mutation-report\` artifact of this run."
+          } > mutation-comment.md
+          cat mutation-comment.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Comment mutation report
+        if: always() && env.CAN_COMMENT == 'true' && hashFiles('mutation-comment.md') != ''
+        uses: marocchino/sticky-pull-request-comment@v3
+        with:
+          header: mutation
+          path: mutation-comment.md
+
+      - name: Upload mutation reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: mutation-report
+          path: StrykerOutput/**/reports/
+          if-no-files-found: ignore
+
+  changelog:
+    name: Conventional Commits and changelog preview
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Check Conventional Commits
+        run: bash .github/scripts/check-conventional-commits.sh "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}"
+
+      - name: Preview changelog
+        if: always()
+        uses: orhun/git-cliff-action@v4
+        with:
+          config: cliff.toml
+          args: --unreleased --strip header
+        env:
+          OUTPUT: changelog-preview.md
+
+      - name: Publish changelog preview
+        if: always() && hashFiles('changelog-preview.md') != ''
+        run: |
+          {
+            echo "## 📝 Changelog preview"
+            echo
+            echo "What this pull request adds to the next release notes (generated by git-cliff from the commit messages):"
+            echo
+            if [ -s changelog-preview.md ]; then cat changelog-preview.md; else echo "_Nothing: no Conventional Commit yet._"; fi
+          } > changelog-comment.md
+          cat changelog-comment.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Comment changelog preview
+        if: always() && env.CAN_COMMENT == 'true' && hashFiles('changelog-comment.md') != ''
+        uses: marocchino/sticky-pull-request-comment@v3
+        with:
+          header: changelog
+          path: changelog-comment.md

@@ -1,0 +1,60 @@
+<Solution>
+    <Folder Name="/Solution Items/">
+        <File Path="Directory.Build.props"/>
+        <File Path="Directory.Packages.props"/>
+        <File Path="CONTRIBUTING.md"/>
+        <File Path="LICENSE.md"/>
+        <File Path="README.md"/>
+        <File Path="SECURITY.md"/>
+        <File Path="docs/development.md"/>
+        <File Path="docs/rules-and-constraints.md"/>
+    </Folder>
+    <Folder Name="/src/">
+        <File Path="src/Directory.Build.props"/>
+        <Project Path="src/Digihaven.Library.FeatureGate/Digihaven.Library.FeatureGate.csproj"/>
+        <Project Path="src/Digihaven.Library.FeatureGate.Domain/Digihaven.Library.FeatureGate.Domain.csproj"/>
+        <Project Path="src/Digihaven.Library.FeatureGate.Application/Digihaven.Library.FeatureGate.Application.csproj"/>
+    </Folder>
+    <Folder Name="/src/Adapters/"/>
+    <Folder Name="/src/Adapters/Driving/">
+        <Project
+                Path="src/Adapters/Driving/Digihaven.Library.FeatureGate.Adapters.Driving.HealthChecks/Digihaven.Library.FeatureGate.Adapters.Driving.HealthChecks.csproj"/>
+        <Project
+                Path="src/Adapters/Driving/Digihaven.Library.FeatureGate.Adapters.Driving.Hosting/Digihaven.Library.FeatureGate.Adapters.Driving.Hosting.csproj"/>
+    </Folder>
+    <Folder Name="/src/Adapters/Driven/">
+        <Project
+                Path="src/Adapters/Driven/Digihaven.Library.FeatureGate.Adapters.Driven.Configuration/Digihaven.Library.FeatureGate.Adapters.Driven.Configuration.csproj"/>
+        <Project
+                Path="src/Adapters/Driven/Digihaven.Library.FeatureGate.Adapters.Driven.Database/Digihaven.Library.FeatureGate.Adapters.Driven.Database.csproj"/>
+        <Project
+                Path="src/Adapters/Driven/Digihaven.Library.FeatureGate.Adapters.Driven.Diagnostics/Digihaven.Library.FeatureGate.Adapters.Driven.Diagnostics.csproj"/>
+        <Project
+                Path="src/Adapters/Driven/Digihaven.Library.FeatureGate.Adapters.Driven.Http/Digihaven.Library.FeatureGate.Adapters.Driven.Http.csproj"/>
+        <Project
+                Path="src/Adapters/Driven/Digihaven.Library.FeatureGate.Adapters.Driven.Randomness/Digihaven.Library.FeatureGate.Adapters.Driven.Randomness.csproj"/>
+        <Project
+                Path="src/Adapters/Driven/Digihaven.Library.FeatureGate.Adapters.Driven.Serialization/Digihaven.Library.FeatureGate.Adapters.Driven.Serialization.csproj"/>
+    </Folder>
+    <Folder Name="/src/Extensions/">
+        <Project
+                Path="src/Extensions/Digihaven.Library.FeatureGate.AspNetCore/Digihaven.Library.FeatureGate.AspNetCore.csproj"/>
+        <Project
+                Path="src/Extensions/Digihaven.Library.FeatureGate.Testing/Digihaven.Library.FeatureGate.Testing.csproj"/>
+    </Folder>
+    <Folder Name="/benchmarks/">
+        <Project
+                Path="benchmarks/Digihaven.Library.FeatureGate.Benchmarks/Digihaven.Library.FeatureGate.Benchmarks.csproj"/>
+    </Folder>
+    <Folder Name="/samples/">
+        <Project Path="samples/Digihaven.Library.FeatureGate.Sample/Digihaven.Library.FeatureGate.Sample.csproj"/>
+    </Folder>
+    <Folder Name="/tests/">
+        <File Path="tests/Directory.Build.props"/>
+        <Project Path="tests/Digihaven.Library.FeatureGate.UnitTests/Digihaven.Library.FeatureGate.UnitTests.csproj"/>
+        <Project
+                Path="tests/Digihaven.Library.FeatureGate.IntegrationTests/Digihaven.Library.FeatureGate.IntegrationTests.csproj"/>
+        <Project
+                Path="tests/Digihaven.Library.FeatureGate.ArchitectureTests/Digihaven.Library.FeatureGate.ArchitectureTests.csproj"/>
+    </Folder>
+</Solution>

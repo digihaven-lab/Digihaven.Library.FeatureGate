@@ -1,0 +1,56 @@
+# Branch pipeline: the basics (build + every test + coverage gate).
+#
+# Mutually exclusive with the other pipelines:
+#   - tags never trigger it (only `branches` is filtered, so tag pushes are ignored);
+#   - a branch with an open pull request is skipped: the pull request pipeline covers it.
+name: Branch
+
+on:
+  push:
+    branches: [ "**" ]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: branch-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  guard:
+    name: Skip if a pull request is open
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    outputs:
+      has-open-pr: ${{ steps.pr.outputs.has-open-pr }}
+    steps:
+      - id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          count=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$GITHUB_REF_NAME" --state open --json number --jq 'length')
+          if [ "$count" -gt 0 ]; then
+            echo "has-open-pr=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::'$GITHUB_REF_NAME' has an open pull request: the pull request pipeline runs instead."
+          else
+            echo "has-open-pr=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  build-test:
+    name: Build and test
+    needs: guard
+    if: needs.guard.outputs.has-open-pr == 'false'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/build-test
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: tests/**/TestResults/
+          if-no-files-found: ignore

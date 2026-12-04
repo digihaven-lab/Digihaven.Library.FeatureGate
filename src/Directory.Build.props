@@ -1,0 +1,58 @@
+<Project>
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))"/>
+
+  <!-- Every library project. Only Digihaven.Library.FeatureGate (the composition root) is packable: it bundles the others. -->
+  <PropertyGroup>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IsPackable>false</IsPackable>
+    <!-- Symbols inside each assembly, so users can step into every bundled assembly without a symbol server. -->
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+
+  <!--
+    Metadata of every package (the main one and the extensions). Only projects that set IsPackable=true are packed.
+    Source-available, not OSI open source: free for individuals and organisations under 100 people and 1M USD revenue;
+    larger ones need a commercial licence.
+  -->
+  <PropertyGroup>
+    <Authors>Digihaven</Authors>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageLicenseExpression>PolyForm-Small-Business-1.0.0</PackageLicenseExpression>
+    <PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
+    <Copyright>Copyright (c) 2026 digihaven-lab</Copyright>
+    <RepositoryType>git</RepositoryType>
+    <RepositoryUrl>https://github.com/digihaven-lab/Digihaven.Library.FeatureGate</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/digihaven-lab/Digihaven.Library.FeatureGate</PackageProjectUrl>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+  </PropertyGroup>
+
+  <!-- Items are evaluated after every property, so IsPackable set in a project file is already known here. -->
+  <ItemGroup Condition="'$(IsPackable)' == 'true'">
+    <None Include="$(MSBuildThisFileDirectory)../README.md" Pack="true" PackagePath="/" Visible="false"/>
+    <!-- The licence requires its terms and the "Required Notice" line to travel with every copy. -->
+    <None Include="$(MSBuildThisFileDirectory)../LICENSE.md" Pack="true" PackagePath="/" Visible="false"/>
+  </ItemGroup>
+
+  <!--
+    Internal types cross assembly boundaries through InternalsVisibleTo, so the public API stays as small as a single assembly's.
+    The project references still decide which assembly can use which (Domain <- Application <- adapters <- main);
+    the architecture tests check that graph.
+  -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="Digihaven.Library.FeatureGate"/>
+    <InternalsVisibleTo Include="Digihaven.Library.FeatureGate.Domain"/>
+    <InternalsVisibleTo Include="Digihaven.Library.FeatureGate.Application"/>
+    <InternalsVisibleTo Include="Digihaven.Library.FeatureGate.Adapters.Driving.Hosting"/>
+    <InternalsVisibleTo Include="Digihaven.Library.FeatureGate.Adapters.Driving.HealthChecks"/>
+    <InternalsVisibleTo Include="Digihaven.Library.FeatureGate.Adapters.Driven.Configuration"/>
+    <InternalsVisibleTo Include="Digihaven.Library.FeatureGate.Adapters.Driven.Http"/>
+    <InternalsVisibleTo Include="Digihaven.Library.FeatureGate.Adapters.Driven.Database"/>
+    <InternalsVisibleTo Include="Digihaven.Library.FeatureGate.Adapters.Driven.Serialization"/>
+    <InternalsVisibleTo Include="Digihaven.Library.FeatureGate.Adapters.Driven.Randomness"/>
+    <InternalsVisibleTo Include="Digihaven.Library.FeatureGate.Adapters.Driven.Diagnostics"/>
+    <InternalsVisibleTo Include="Digihaven.Library.FeatureGate.UnitTests"/>
+    <InternalsVisibleTo Include="Digihaven.Library.FeatureGate.IntegrationTests"/>
+    <InternalsVisibleTo Include="Digihaven.Library.FeatureGate.ArchitectureTests"/>
+    <InternalsVisibleTo Include="DynamicProxyGenAssembly2"/>
+  </ItemGroup>
+</Project>
