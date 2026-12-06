@@ -1,14 +1,9 @@
-# git-cliff configuration: CHANGELOG.md and release notes are generated from Conventional Commits.
+# git-cliff configuration: the release notes (the body of each GitHub Release) are generated from Conventional Commits.
+# There is no CHANGELOG.md file: the GitHub Releases are the changelog.
 # https://git-cliff.org/docs/configuration
 
 [changelog]
-header = """
-# Changelog
-
-All notable changes to this project are documented here.
-This file is generated automatically by [git-cliff](https://git-cliff.org) from [Conventional Commits](https://www.conventionalcommits.org) when a version tag is pushed: do not edit it by hand.
-
-"""
+header = ""
 body = """
 {% if version %}\
 ## [{{ version | trim_start_matches(pat="v") }}] - {{ timestamp | date(format="%Y-%m-%d") }}
