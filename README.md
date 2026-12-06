@@ -760,15 +760,13 @@ flag servers and SQLite databases, and shows:
 `GET /servers/{server}/last-request` shows the headers each client sent, including `X-Pipeline`, the order in which its
 handlers ran. The health check is at `/health`.
 
-## Versioning and changelog
+## Versioning and release notes
 
 - Versions follow [Semantic Versioning](https://semver.org): `MAJOR.MINOR.PATCH`, and `MAJOR.MINOR.PATCH-suffix` for
   pre-releases.
-- Before `1.0.0`, breaking changes can happen in a minor version. They are always marked as breaking in the changelog.
-- [`CHANGELOG.md`](https://github.com/digihaven-lab/Digihaven.Library.FeatureGate/blob/HEAD/CHANGELOG.md) is generated
-  from the commit messages at each release, and is created by the first one. Every version is also listed
-  in [GitHub Releases](https://github.com/digihaven-lab/Digihaven.Library.FeatureGate/releases), with its notes and its
-  package.
+- Before `1.0.0`, breaking changes can happen in a minor version. They are always marked as breaking in the release notes.
+- The changes of every version are in [GitHub Releases](https://github.com/digihaven-lab/Digihaven.Library.FeatureGate/releases):
+  each release has its notes, generated from the commit messages, and its packages. There is no `CHANGELOG.md` file.
 
 ## Documentation
 

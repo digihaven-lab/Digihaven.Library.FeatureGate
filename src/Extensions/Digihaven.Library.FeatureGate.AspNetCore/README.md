@@ -67,7 +67,7 @@ builder.Services.AddFeatureGateAspNetCore(options =>
 |---------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------|
 | [Main documentation](https://github.com/digihaven-lab/Digihaven.Library.FeatureGate/blob/HEAD/README.md)                        | Declaring features, feature types, remote overrides, logging (EventIds), health |
 | [Rules and constraints](https://github.com/digihaven-lab/Digihaven.Library.FeatureGate/blob/HEAD/docs/rules-and-constraints.md) | Every rule the library enforces, and when each rule is checked                  |
-| [Changelog](https://github.com/digihaven-lab/Digihaven.Library.FeatureGate/blob/HEAD/CHANGELOG.md)                              | Changes of every version (the three packages share the same version)            |
+| [Releases](https://github.com/digihaven-lab/Digihaven.Library.FeatureGate/releases)                                            | Release notes of every version (the three packages share the same version)      |
 | [Issues](https://github.com/digihaven-lab/Digihaven.Library.FeatureGate/issues)                                                 | Questions and bug reports                                                       |
 
 ## Licence

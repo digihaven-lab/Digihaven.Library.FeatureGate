@@ -5,8 +5,9 @@
 #   4. Packs the main package and the extension packages, checks their content, and pushes them to nuget.org with
 #      trusted publishing (GitHub OIDC -> short-lived API key; needs the NUGET_USER repository variable and a trusted
 #      publishing policy for this repository and workflow on nuget.org).
-#   5. Generates the release notes and CHANGELOG.md with git-cliff (Conventional Commits),
-#      creates the GitHub Release and commits CHANGELOG.md to the default branch.
+#   5. Generates the release notes with git-cliff (Conventional Commits) and creates the GitHub Release with them.
+#      The GitHub Releases are the changelog: there is no CHANGELOG.md in the repository (master only accepts pull
+#      requests, so a pipeline can't commit one).
 #
 # Mutually exclusive with the other pipelines: they never trigger on tags.
 name: Release
@@ -29,7 +30,7 @@ jobs:
     name: Test, pack, publish and release
     runs-on: ubuntu-latest
     permissions:
-      contents: write   # GitHub Release + CHANGELOG.md commit
+      contents: write   # GitHub Release
       id-token: write   # nuget.org trusted publishing (OIDC)
     env:
       DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
@@ -117,13 +118,6 @@ jobs:
         env:
           OUTPUT: RELEASE_NOTES.md
 
-      - name: Generate CHANGELOG.md
-        uses: orhun/git-cliff-action@v4
-        with:
-          config: cliff.toml
-        env:
-          OUTPUT: CHANGELOG.md
-
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v3
         with:
@@ -131,25 +125,6 @@ jobs:
           body_path: RELEASE_NOTES.md
           prerelease: ${{ steps.version.outputs.prerelease }}
           files: artifacts/*.nupkg
-
-      - name: Commit CHANGELOG.md to the default branch
-        run: |
-          # Move the generated file away: an untracked CHANGELOG.md would block switching branch once one is committed.
-          mv CHANGELOG.md "$RUNNER_TEMP/CHANGELOG.md"
-          git checkout --force "$DEFAULT_BRANCH"
-          git reset --hard "origin/$DEFAULT_BRANCH"
-          cp "$RUNNER_TEMP/CHANGELOG.md" CHANGELOG.md
-
-          if git diff --quiet -- CHANGELOG.md && git ls-files --error-unmatch CHANGELOG.md > /dev/null 2>&1; then
-            echo "CHANGELOG.md is already up to date."
-            exit 0
-          fi
-
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add CHANGELOG.md
-          git commit -m "chore(release): update changelog for ${GITHUB_REF_NAME} [skip ci]"
-          git push origin "HEAD:$DEFAULT_BRANCH"
 
       - name: Upload artifacts
         if: always()

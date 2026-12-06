@@ -45,8 +45,8 @@ Thank you for your interest in Digihaven.Library.FeatureGate. Bug reports, ideas
     - **Documentation**: update the README and [docs/rules-and-constraints.md](docs/rules-and-constraints.md) when
       behaviour or a rule changes.
 4. Write **[Conventional Commits](https://www.conventionalcommits.org)** messages: `feat(scope): ...`, `fix: ...`,
-   `docs: ...`, and `feat!: ...` or a `BREAKING CHANGE:` footer for breaking changes. The changelog is generated from
-   them, and the pull request pipeline rejects other messages. Never edit `CHANGELOG.md` by hand.
+   `docs: ...`, and `feat!: ...` or a `BREAKING CHANGE:` footer for breaking changes. The release notes are generated
+   from them, and the pull request pipeline rejects other messages.
 5. **Sign your commits** (GPG, SSH or S/MIME,
    see [signing commits](https://docs.github.com/authentication/managing-commit-signature-verification/signing-commits)):
    `master` only accepts verified commits.
