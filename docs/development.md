@@ -91,6 +91,12 @@ The folders don't change project names or namespaces: a type of
   another patch or minor of `Microsoft.Extensions.*` are never forced to upgrade, and a `net9.0` application never gets
   the .NET 10 packages through this library. The library projects compile against the floor. Packages used only by
   tests, the sample and benchmarks stay pinned.
+- Every package ships **its own README**, picked by `PackageReadmeSource` in `src/Directory.Build.props`: the
+  `README.md` next to the project file when there is one (each extension: `src/Extensions/<Project>/README.md`),
+  otherwise the root `README.md` (the main package). The usage of an extension lives only in its README; the root
+  README summarises it and links to it. A new extension package needs its own `README.md`, titled `# <PackageId>`.
+  Packed READMEs use absolute links only (relative links are broken on nuget.org). `check-packages.sh` checks the
+  title and the links of each packed README.
 - It contains `README.md` and `LICENSE.md`, and declares `LICENSE.md` as its licence file (`PackageLicenseFile`), as
   every extension package does. It never uses a licence expression: nuget.org accepts expressions only for licences
   approved by the OSI or the FSF, and rejects `PolyForm-Small-Business-1.0.0` at push time.
@@ -210,7 +216,8 @@ bash .github/scripts/check-packages.sh artifacts 1.2.3
 ```
 
 Besides the assemblies and dependencies, the script checks that every package declares `LICENSE.md` as its licence
-file, so a package that nuget.org would reject for its licence fails before anything is pushed.
+file, so a package that nuget.org would reject for its licence fails before anything is pushed. It also checks that
+each package ships its own README (titled with its package id) with absolute links only.
 
 ### Changelog and releases
 
