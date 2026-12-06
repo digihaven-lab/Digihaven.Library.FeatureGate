@@ -6,6 +6,9 @@
 #     the main package at the same version;
 #   - every package holds LICENSE.md at its root and declares it as its licence file, never as a licence expression
 #     (nuget.org rejects expressions that are not OSI/FSF approved, such as PolyForm-Small-Business-1.0.0);
+#   - every package declares README.md as its readme and ships its own: the main package the root README, each extension
+#     the README.md next to its project file. The packed README is titled "# <package id>" and has only absolute links
+#     (https://, http://, mailto: or an #anchor), because relative links are broken on nuget.org;
 #   - there is no other package.
 #
 # Usage: check-packages.sh <packages directory> <version>     (run from the repository root)
@@ -38,6 +41,18 @@ check_license() {
     || error "$package must declare <license type=\"file\">LICENSE.md</license> (nuget.org rejects non-OSI licence expressions), found: ${licenses:-nothing}"
 }
 
+check_readme() {
+  local package="$1" id="$2" readme title relative
+  unzip -Z1 "$package" | grep -qx 'README.md' || { error "$package is missing README.md at its root."; return; }
+  unzip -p "$package" '*.nuspec' | grep -q '<readme>README.md</readme>' \
+    || error "$package must declare <readme>README.md</readme>."
+  readme="$(unzip -p "$package" README.md | tr -d '\r')"
+  title="$(head -n 1 <<< "$readme")"
+  [ "$title" = "# $id" ] || error "$package must ship its own README, titled '# $id', found: '$title'."
+  relative="$(grep -o '\]([^)]*)' <<< "$readme" | grep -Ev '^\]\((https?://|mailto:|#)' || true)"
+  [ -z "$relative" ] || error "$package has relative links in its README (broken on nuget.org): $(tr '\n' ' ' <<< "$relative")"
+}
+
 # --- Main package ---------------------------------------------------------------------------------------------------
 main="$dir/$main_id.$version.nupkg"
 if [ ! -f "$main" ]; then
@@ -60,6 +75,7 @@ if [ -n "$(nuspec_dependencies "$main")" ]; then
 fi
 
 check_license "$main"
+check_readme "$main" "$main_id"
 
 # --- Extension packages ---------------------------------------------------------------------------------------------
 extensions=""
@@ -89,6 +105,7 @@ for id in $extensions; do
   [ "$dependencies" = "$expected" ] || error "$package must depend on exactly $main_id $version, found: ${dependencies:-nothing}"
 
   check_license "$package"
+  check_readme "$package" "$id"
 done
 
 # --- Nothing else ---------------------------------------------------------------------------------------------------

@@ -186,31 +186,14 @@ dotnet add package Digihaven.Library.FeatureGate.AspNetCore
 ```
 
 ```csharp
-// Minimal APIs: one endpoint, or every endpoint of a group
-app.MapPost("/checkout", Checkout).RequireFeature("NewCheckout");
-app.MapGroup("/beta").RequireFeature("BetaUi");
+app.MapPost("/checkout", Checkout).RequireFeature("NewCheckout");   // minimal APIs: endpoints and route groups
 
-// Controllers and actions
-[FeatureGate("NewCheckout")]
+[FeatureGate("NewCheckout")]                                         // controllers and actions
 public sealed class CheckoutController : ControllerBase { ... }
 ```
 
-- Every listed feature must be enabled (`[FeatureGate("A", "B")]`), and several attributes all apply.
-- Only boolean features can gate an endpoint: `Boolean`, `Percentage` and `StickyPercentage`. Another type, or an
-  undeclared name, throws `FeatureGateException` (a `500`), as `IsEnabled` would.
-- The MVC attribute runs before model binding, so a disabled endpoint answers `404` even for an invalid request body.
-- For **sticky** features, tell the package where the key of a request comes from. Without a key, a sticky feature
-  counts as disabled (logged at `Debug`, EventId `1101`):
-
-```csharp
-builder.Services.AddFeatureGateAspNetCore(options =>
-{
-    options.KeyResolver = context => context.User.FindFirstValue(ClaimTypes.NameIdentifier);
-    options.DisabledStatusCode = StatusCodes.Status404NotFound;   // the default
-});
-```
-
-`AddFeatureGateAspNetCore` is optional: without it, there is no key and a disabled feature answers `404`.
+Rules, options and sticky features (key per request) are described in
+the [package README](https://github.com/digihaven-lab/Digihaven.Library.FeatureGate/blob/HEAD/src/Extensions/Digihaven.Library.FeatureGate.AspNetCore/README.md).
 
 ## Inspecting a feature and reacting to changes
 
@@ -695,7 +678,8 @@ builder.Services.AddOpenTelemetry()
 
 ## Testing code that uses the feature gate
 
-The **`Digihaven.Library.FeatureGate.Testing`** package gives you an in-memory `IFeatureGate`, set up in code:
+The **`Digihaven.Library.FeatureGate.Testing`** package gives you an in-memory `IFeatureGate`, set up in code, which
+can also replace the real gate in an integration test of your application:
 
 ```
 dotnet add package Digihaven.Library.FeatureGate.Testing
@@ -704,20 +688,11 @@ dotnet add package Digihaven.Library.FeatureGate.Testing
 ```csharp
 var gate = new InMemoryFeatureGate()
     .WithBoolean("NewCheckout", true)
-    .WithSelector("ApiVersion", 2)
-    .WithString("Theme", "dark")
-    .WithSticky("NewSearch", userId => userId == "alice")       // StickyPercentage: decide per key
-    .WithStickySelector("Layout", tenantId => tenantId.Length % 3 + 1);
-
-gate.WithBoolean("NewCheckout", false);   // later in the test: raises Changed
+    .WithSticky("NewSearch", userId => userId == "alice");
 ```
 
-- It behaves like the real gate where tests rely on it: names are case-insensitive, an undeclared feature or the wrong
-  read method throws `FeatureGateException`, a sticky feature read without a key throws, and every change raises
-  `Changed`.
-- In an integration test of your application (`WebApplicationFactory`...), replace the real gate:
-  `services.AddInMemoryFeatureGate(gate => gate.WithBoolean("NewCheckout", true))`. It returns the gate, so the test can
-  change features later.
+Every `With*` method, its behaviour and `AddInMemoryFeatureGate` are described in
+the [package README](https://github.com/digihaven-lab/Digihaven.Library.FeatureGate/blob/HEAD/src/Extensions/Digihaven.Library.FeatureGate.Testing/README.md).
 
 `IFeatureGate` is an interface, so you can also mock it:
 
@@ -797,12 +772,14 @@ handlers ran. The health check is at `/health`.
 
 ## Documentation
 
-| Document                                                                                                                        | Content                                                                                                            |
-|---------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------|
-| [Rules and constraints](https://github.com/digihaven-lab/Digihaven.Library.FeatureGate/blob/HEAD/docs/rules-and-constraints.md) | Every rule the library enforces: names, values, schedules, settings, remote sources, and when each rule is checked |
-| [Development](https://github.com/digihaven-lab/Digihaven.Library.FeatureGate/blob/HEAD/docs/development.md)                     | Architecture (one project per layer and adapter), packaging, build and test commands, CI/CD pipelines and releases |
-| [Contributing](https://github.com/digihaven-lab/Digihaven.Library.FeatureGate/blob/HEAD/CONTRIBUTING.md)                        | How to contribute, conventions, and the contributor licence agreement                                              |
-| [Security](https://github.com/digihaven-lab/Digihaven.Library.FeatureGate/blob/HEAD/SECURITY.md)                                | How to report a vulnerability privately                                                                            |
+| Document                                                                                                                                                         | Content                                                                                                            |
+|------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------|
+| [Rules and constraints](https://github.com/digihaven-lab/Digihaven.Library.FeatureGate/blob/HEAD/docs/rules-and-constraints.md)                                  | Every rule the library enforces: names, values, schedules, settings, remote sources, and when each rule is checked |
+| [Development](https://github.com/digihaven-lab/Digihaven.Library.FeatureGate/blob/HEAD/docs/development.md)                                                      | Architecture (one project per layer and adapter), packaging, build and test commands, CI/CD pipelines and releases |
+| [Contributing](https://github.com/digihaven-lab/Digihaven.Library.FeatureGate/blob/HEAD/CONTRIBUTING.md)                                                         | How to contribute, conventions, and the contributor licence agreement                                              |
+| [AspNetCore package](https://github.com/digihaven-lab/Digihaven.Library.FeatureGate/blob/HEAD/src/Extensions/Digihaven.Library.FeatureGate.AspNetCore/README.md) | `[FeatureGate]` and `.RequireFeature(...)`: rules, options, sticky features                                        |
+| [Testing package](https://github.com/digihaven-lab/Digihaven.Library.FeatureGate/blob/HEAD/src/Extensions/Digihaven.Library.FeatureGate.Testing/README.md)       | `InMemoryFeatureGate` and `AddInMemoryFeatureGate`                                                                 |
+| [Security](https://github.com/digihaven-lab/Digihaven.Library.FeatureGate/blob/HEAD/SECURITY.md)                                                                 | How to report a vulnerability privately                                                                            |
 
 ## Licence
 

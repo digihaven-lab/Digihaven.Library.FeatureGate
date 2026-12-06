@@ -26,11 +26,18 @@
     <RepositoryUrl>https://github.com/digihaven-lab/Digihaven.Library.FeatureGate</RepositoryUrl>
     <PackageProjectUrl>https://github.com/digihaven-lab/Digihaven.Library.FeatureGate</PackageProjectUrl>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <!--
+      Every package ships its own README.md: the README.md next to the project file when there is one (each extension),
+      otherwise the root README (the main package). Packed READMEs use absolute links only; check-packages.sh checks
+      that each one is titled with its package id.
+    -->
+    <PackageReadmeSource Condition="Exists('$(MSBuildProjectDirectory)/README.md')">$(MSBuildProjectDirectory)/README.md</PackageReadmeSource>
+    <PackageReadmeSource Condition="'$(PackageReadmeSource)' == ''">$(MSBuildThisFileDirectory)../README.md</PackageReadmeSource>
   </PropertyGroup>
 
   <!-- Items are evaluated after every property, so IsPackable set in a project file is already known here. -->
   <ItemGroup Condition="'$(IsPackable)' == 'true'">
-    <None Include="$(MSBuildThisFileDirectory)../README.md" Pack="true" PackagePath="/" Visible="false"/>
+    <None Include="$(PackageReadmeSource)" Pack="true" PackagePath="/" Visible="false"/>
     <!-- The licence requires its terms and the "Required Notice" line to travel with every copy. -->
     <None Include="$(MSBuildThisFileDirectory)../LICENSE.md" Pack="true" PackagePath="/" Visible="false"/>
   </ItemGroup>
