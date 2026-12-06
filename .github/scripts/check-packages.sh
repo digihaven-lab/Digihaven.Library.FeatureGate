@@ -4,6 +4,8 @@
 #     framework, and depends on no Digihaven package (its inner projects are bundled, never dependencies);
 #   - each extension package (one per project of src/Extensions) holds only its own dll and xml, and depends on exactly
 #     the main package at the same version;
+#   - every package holds LICENSE.md at its root and declares it as its licence file, never as a licence expression
+#     (nuget.org rejects expressions that are not OSI/FSF approved, such as PolyForm-Small-Business-1.0.0);
 #   - there is no other package.
 #
 # Usage: check-packages.sh <packages directory> <version>     (run from the repository root)
@@ -28,6 +30,14 @@ nuspec_dependencies() {
   unzip -p "$1" '*.nuspec' | grep -o 'dependency id="Digihaven[^"]*" version="[^"]*"' | sort -u || true
 }
 
+check_license() {
+  local package="$1" licenses
+  unzip -Z1 "$package" | grep -qx 'LICENSE.md' || error "$package is missing LICENSE.md at its root."
+  licenses="$(unzip -p "$package" '*.nuspec' | grep -o '<license [^>]*>[^<]*</license>' || true)"
+  [ "$licenses" = '<license type="file">LICENSE.md</license>' ] \
+    || error "$package must declare <license type=\"file\">LICENSE.md</license> (nuget.org rejects non-OSI licence expressions), found: ${licenses:-nothing}"
+}
+
 # --- Main package ---------------------------------------------------------------------------------------------------
 main="$dir/$main_id.$version.nupkg"
 if [ ! -f "$main" ]; then
@@ -48,6 +58,8 @@ done
 if [ -n "$(nuspec_dependencies "$main")" ]; then
   error "$main declares a dependency on a Digihaven package: $(nuspec_dependencies "$main")"
 fi
+
+check_license "$main"
 
 # --- Extension packages ---------------------------------------------------------------------------------------------
 extensions=""
@@ -75,6 +87,8 @@ for id in $extensions; do
   dependencies="$(nuspec_dependencies "$package")"
   expected="dependency id=\"$main_id\" version=\"$version\""
   [ "$dependencies" = "$expected" ] || error "$package must depend on exactly $main_id $version, found: ${dependencies:-nothing}"
+
+  check_license "$package"
 done
 
 # --- Nothing else ---------------------------------------------------------------------------------------------------

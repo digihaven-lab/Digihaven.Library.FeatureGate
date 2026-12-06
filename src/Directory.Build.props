@@ -13,11 +13,13 @@
     Metadata of every package (the main one and the extensions). Only projects that set IsPackable=true are packed.
     Source-available, not OSI open source: free for individuals and organisations under 100 people and 1M USD revenue;
     larger ones need a commercial licence.
+    The licence is declared as a file, not as an expression: nuget.org rejects licence expressions that are not approved
+    by the OSI or the FSF (PolyForm-Small-Business-1.0.0 is not). check-packages.sh enforces it.
   -->
   <PropertyGroup>
     <Authors>Digihaven</Authors>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageLicenseExpression>PolyForm-Small-Business-1.0.0</PackageLicenseExpression>
+    <PackageLicenseFile>LICENSE.md</PackageLicenseFile>
     <PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
     <Copyright>Copyright (c) 2026 digihaven-lab</Copyright>
     <RepositoryType>git</RepositoryType>

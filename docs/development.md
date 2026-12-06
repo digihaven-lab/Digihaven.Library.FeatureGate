@@ -91,7 +91,9 @@ The folders don't change project names or namespaces: a type of
   another patch or minor of `Microsoft.Extensions.*` are never forced to upgrade, and a `net9.0` application never gets
   the .NET 10 packages through this library. The library projects compile against the floor. Packages used only by
   tests, the sample and benchmarks stay pinned.
-- It contains `README.md` and `LICENSE.md`, and declares the `PolyForm-Small-Business-1.0.0` licence.
+- It contains `README.md` and `LICENSE.md`, and declares `LICENSE.md` as its licence file (`PackageLicenseFile`), as
+  every extension package does. It never uses a licence expression: nuget.org accepts expressions only for licences
+  approved by the OSI or the FSF, and rejects `PolyForm-Small-Business-1.0.0` at push time.
 - Every library assembly embeds its PDB (`DebugType=embedded` in `src/Directory.Build.props`): debuggers can step into
   all bundled assemblies without a symbol package.
 - With project references (the sample, the tests), the main project doesn't expose its inner projects
@@ -193,7 +195,9 @@ the `NuGet/login` action exchanges the GitHub OIDC token of the run for a short-
 in the repository. One-time setup:
 
 1. On nuget.org, under the account that owns the packages, add a **trusted publishing policy** for repository
-   `digihaven-lab/Digihaven.Library.FeatureGate` and workflow file `release.yml`.
+   `digihaven-lab/Digihaven.Library.FeatureGate` and workflow file `release.yml` (no environment). Its scopes must
+   allow pushing **new packages** as well as new versions, with a glob that matches every package ID (for example
+   `Digihaven.Library.FeatureGate*`); otherwise the push fails with a 403.
 2. In the GitHub repository, add the **variable** (not a secret) `NUGET_USER` with that nuget.org profile name.
 3. Optionally, reserve the `Digihaven.` package ID prefix on nuget.org.
 
@@ -204,6 +208,9 @@ dotnet build -c Release -p:Version=1.2.3
 dotnet pack Digihaven.Library.FeatureGate.slnx -c Release --no-build -p:Version=1.2.3 -o artifacts
 bash .github/scripts/check-packages.sh artifacts 1.2.3
 ```
+
+Besides the assemblies and dependencies, the script checks that every package declares `LICENSE.md` as its licence
+file, so a package that nuget.org would reject for its licence fails before anything is pushed.
 
 ### Changelog and releases
 
