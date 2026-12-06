@@ -1,0 +1,65 @@
+name: 📚 Documentation
+description: Something in the documentation is wrong, unclear or missing
+title: "[Docs]: "
+labels: ["documentation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping keep the documentation accurate! 💙
+        If the library itself behaves differently from the documentation and you think the code is wrong, use the **Bug report** template instead.
+
+  - type: dropdown
+    id: document
+    attributes:
+      label: Document
+      options:
+        - README (main package)
+        - README of Digihaven.Library.FeatureGate.AspNetCore
+        - README of Digihaven.Library.FeatureGate.Testing
+        - docs/rules-and-constraints.md
+        - docs/development.md
+        - CONTRIBUTING.md
+        - XML documentation (IntelliSense)
+        - Sample project
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: location
+    attributes:
+      label: Section or link
+      description: A link to the section (on GitHub or nuget.org), or the name of the type or member for XML documentation.
+      placeholder: "https://github.com/digihaven-lab/Digihaven.Library.FeatureGate#remote-override"
+    validations:
+      required: false
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of problem
+      options:
+        - Wrong (it doesn't match the behaviour)
+        - Unclear
+        - Missing
+        - Broken link or example that doesn't compile
+        - Typo
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What's wrong or missing, and what you expected to find.
+    validations:
+      required: true
+
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested wording
+      description: Optional. How you'd write it.
+    validations:
+      required: false

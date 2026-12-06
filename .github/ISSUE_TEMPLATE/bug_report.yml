@@ -1,0 +1,147 @@
+name: 🐛 Bug report
+description: Something doesn't work as documented in Digihaven.Library.FeatureGate
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug! 💙
+        Please search the [existing issues](https://github.com/digihaven-lab/Digihaven.Library.FeatureGate/issues) first: it may already be known.
+        **For a security vulnerability, don't open an issue**: report it privately as described in [SECURITY.md](https://github.com/digihaven-lab/Digihaven.Library.FeatureGate/blob/HEAD/SECURITY.md).
+
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package
+      description: Which package shows the problem?
+      options:
+        - Digihaven.Library.FeatureGate
+        - Digihaven.Library.FeatureGate.AspNetCore
+        - Digihaven.Library.FeatureGate.Testing
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Package version
+      description: The three packages always share the same version.
+      placeholder: "1.0.0"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: target-framework
+    attributes:
+      label: Target framework
+      multiple: true
+      options:
+        - .NET 9
+        - .NET 10
+    validations:
+      required: true
+
+  - type: dropdown
+    id: host
+    attributes:
+      label: Host
+      options:
+        - ASP.NET Core
+        - Worker service / generic host
+        - Console application without a host
+        - Tests (InMemoryFeatureGate or a gate built from configuration)
+        - Other
+    validations:
+      required: true
+
+  - type: dropdown
+    id: remote-source
+    attributes:
+      label: Remote source
+      description: The remote override used by the affected feature, if any.
+      options:
+        - None (appsettings only)
+        - Http
+        - Database
+        - Custom provider
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened
+      description: A clear description of the bug.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+      description: What you expected instead, ideally with a link to the documentation that describes it.
+    validations:
+      required: true
+
+  - type: textarea
+    id: configuration
+    attributes:
+      label: Configuration
+      description: |
+        The `FeatureGate` section of your appsettings (the affected feature, and the `Settings`, `Polling`, `Fallback` or `Http` settings involved).
+        ⚠️ Remove secrets, connection strings, API keys and internal URLs.
+      render: json
+      placeholder: |
+        "FeatureGate": {
+          "Features": {
+            "NewCheckout": { "Type": "Boolean", "Value": true }
+          }
+        }
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: The smallest code that shows the problem (registration, reads), or a link to a repository.
+      placeholder: |
+        1. Register with `builder.Services.AddFeatureGate(builder.Configuration);`
+        2. Call `gate.IsEnabled("NewCheckout")`
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs and exception
+      description: |
+        The library's log lines (they start with `FeatureGate:` and have an EventId such as `1002 RemoteRefreshFailed`), and the full exception with its stack trace.
+        Set `"Logging": { "LogLevel": { "Digihaven.Library.FeatureGate": "Debug" } }` to get every message.
+      render: text
+    validations:
+      required: false
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: "Anything else that helps: frequency, a recent upgrade, the database or HTTP server used, a workaround you found."
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched the existing issues and this bug hasn't been reported yet.
+          required: true
+        - label: I reproduced it with the latest version of the package.
+          required: true
+        - label: This is not a security vulnerability (those go through SECURITY.md, privately).
+          required: true
+        - label: I removed every secret from the configuration and logs above.
+          required: true

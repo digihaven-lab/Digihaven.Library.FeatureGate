@@ -4,8 +4,10 @@ Thank you for your interest in Digihaven.Library.FeatureGate. Bug reports, ideas
 
 ## Before you start
 
-- **Bugs and ideas**: open an [issue](https://github.com/digihaven-lab/Digihaven.Library.FeatureGate/issues). For a bug,
-  give the version, your `FeatureGate` configuration (without secrets), what you expected and what happened.
+- **Bugs, ideas and documentation problems**: open an
+  [issue](https://github.com/digihaven-lab/Digihaven.Library.FeatureGate/issues/new/choose) and pick the matching form
+  (bug report, feature request or documentation). The bug form asks for the version, your `FeatureGate` configuration
+  (without secrets), what you expected, what happened and the logs.
 - **Security issues**: don't open a public issue. Follow [SECURITY.md](SECURITY.md).
 - **Larger changes**: open an issue first, to agree on the approach before writing code.
 
